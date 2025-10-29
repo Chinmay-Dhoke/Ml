@@ -1,0 +1,121 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score,accuracy_score
+
+df=pd.read_csv(r"C:\Users\91902\Downloads\student_performance.csv")
+
+plt.figure(figsize=(6,4))
+sns.heatmap(df.corr(),annot=True,cmap='coolwarm')
+
+----------Linear Regression--------------
+
+X=df.drop('Exam_Score',axis=1)
+y=df['Exam_Score']
+model=LinearRegression()
+X_train,X_test,y_train,y_test=train_test_split(X,y,test_size=0.2,random_state=42)
+model.fit(X_train,y_train)
+y_pred=model.predict(X_test)
+mse=mean_squared_error(y_test,y_pred)
+rmse=np.sqrt(mse)
+r2=r2_score(y_test,y_pred)
+print("MSE:", mse)
+print("RMSE:", rmse)
+print("R² Score:", r2)
+plt.scatter(y_test,y_pred,color='blue')
+plt.plot([min(y_test),max(y_test)],[min(y_pred),max(y_pred)],color='Red')
+plt.xlabel("Actual Values")
+plt.ylabel("Predicted Values")
+plt.title("Regression Prediction vs Actual")
+plt.legend(["Perfect Fit",'Prediction line'])
+
+------------------------------------------------
+
+-----------Logistic regression ---------
+from sklearn.metrics import accuracy_score
+X_=df.drop('Pass_Fail',axis=1)
+y_=df['Pass_Fail']
+X_train,X_test,y_train,y_test=train_test_split(X_,y_,test_size=0.2,random_state=42)
+from sklearn.linear_model import LogisticRegression
+model_l=LogisticRegression()
+model_l.fit(X_train,y_train)
+y=model_l.predict(X_test)
+from scipy.stats import pearsonr
+correlation={
+    selected:pearsonr(df[selected],df['Pass_Fail'])[0]
+    for selected in X
+}
+corr=pd.DataFrame(list(correlation.items()),columns=['Features','Correlation'])
+corr.sort_values(by='Correlation',ascending=False)
+accuracy_score(y_test,y_pred)
+
+---------- Decision------------
+from sklearn.tree import DecisionTreeClassifier,plot_tree
+from sklearn.metrics import classification_report,confusion_matrix
+model=DecisionTreeClassifier()
+X_t,X,y_t,y=train_test_split(X_ , y_ , test_size=0.02,random_state=42)
+model.fit(X_t,y_t)
+y_pred=model.predict(X)
+print(classification_report(y,y_pred))
+sns.heatmap(confusion_matrix(y_test,y_pred),annot=True,fmt='d',cmap='Blues')
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.title('Confusion Matrix')
+plt.figure(figsize=(10, 10))
+plot_tree(model, feature_names=X.columns, class_names=['Fail', 'Pass'], filled=True)
+plt.show()
+
+
+------------ random forest-------------
+from sklearn.ensemble import RandomForestClassifier
+model=RandomForestClassifier(n_estimators=100,random_state=42)
+model.fit(X_,y_)
+y_pred=model.predict(X)
+accuracy_score(y,y_pred)
+sns.heatmap(confusion_matrix(y,y_pred),annot=True,cmap='Blues',fmt='d')
+importance=model.feature_importances_
+rf_df=pd.DataFrame({'Features':X_.columns,'Importance':importance})
+rf_df.sort_values(by='Importance',ascending=False)
+plt.figure(figsize=(10,6))
+sns.barplot(x="Importance", y="Features", data=rf_df)
+plt.title("Feature Importance in Random Forest Model")
+plt.show()
+
+------------------------
+
+----------AdaboostClassifier -----------------
+
+from sklearn.ensemble import AdaBoostClassifier
+boost=AdaBoostClassifier(n_estimators=200,random_state=42)
+boost.fit(X_,y_)
+y_pred=boost.predict(X)
+accuracy_score(y,y_pred)
+importance=boost.feature_importances_
+df_ad=pd.DataFrame({'Features':X_.columns,'Imporatance':importance})
+plt.figure(figsize=(10,6))
+sns.barplot(x='Imporatance',y='Features',data=df_ad)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
